@@ -16,3 +16,5 @@ C:\Users\andre\OneDrive\Documentos\GEI\BackEnd\Infraestrutura\obj\Debug\net8.0\r
 C:\Users\andre\OneDrive\Documentos\GEI\BackEnd\Infraestrutura\obj\Debug\net8.0\Infraestrutura.pdb
 C:\Users\andre\OneDrive\Documentos\GEI\BackEnd\Infraestrutura\obj\Debug\net8.0\Infraestrutura.genruntimeconfig.cache
 C:\Users\andre\OneDrive\Documentos\GEI\BackEnd\Infraestrutura\obj\Debug\net8.0\ref\Infraestrutura.dll
+C:\Users\andre\OneDrive\Documentos\GEI\BackEnd\Infraestrutura\bin\Debug\net8.0\Aplicacao.dll
+C:\Users\andre\OneDrive\Documentos\GEI\BackEnd\Infraestrutura\bin\Debug\net8.0\Aplicacao.pdb

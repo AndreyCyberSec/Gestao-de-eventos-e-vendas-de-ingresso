@@ -17,9 +17,9 @@ namespace Aplicacao
            services.AddScoped<IPagamentoService, PagamentoService>();
             services.AddScoped<IIngressoService, IngressoService>();
             services.AddScoped<IClienteService, ClienteService>();
-            services.AddScoped<ISenhaHash, BcryptServiceSenhaHash>();
             services.AddScoped<IEventoService, EventoService>();
             services.AddScoped<ISalaService, SalaService>();
+            services.AddScoped<ISessaoService, SessaoService>();
             return services;
         }
     }

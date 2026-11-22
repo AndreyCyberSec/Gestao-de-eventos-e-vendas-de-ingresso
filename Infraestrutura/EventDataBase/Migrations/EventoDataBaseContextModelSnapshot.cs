@@ -82,6 +82,9 @@ namespace Infraestrutura.EventDataBase.Migrations
                     b.Property<DateTime>("DataInicioEvento")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("EventoIdEvento")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("IdSala")
                         .HasColumnType("uniqueidentifier");
 
@@ -91,6 +94,8 @@ namespace Infraestrutura.EventDataBase.Migrations
                         .HasColumnType("nvarchar(15)");
 
                     b.HasKey("IdEvento");
+
+                    b.HasIndex("EventoIdEvento");
 
                     b.HasIndex("IdSala");
 
@@ -104,6 +109,9 @@ namespace Infraestrutura.EventDataBase.Migrations
 
                     b.Property<int>("CodigoIngresso")
                         .HasColumnType("int");
+
+                    b.Property<Guid>("IdSessao")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -120,6 +128,8 @@ namespace Infraestrutura.EventDataBase.Migrations
                     b.HasIndex("CodigoIngresso")
                         .IsUnique();
 
+                    b.HasIndex("IdSessao");
+
                     b.ToTable("Ingressos", (string)null);
                 });
 
@@ -130,6 +140,12 @@ namespace Infraestrutura.EventDataBase.Migrations
 
                     b.Property<DateTime>("DataPagamento")
                         .HasColumnType("datetime2");
+
+                    b.Property<Guid>("Idingresso")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("IngressoIdIngresso")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -142,6 +158,8 @@ namespace Infraestrutura.EventDataBase.Migrations
                         .HasColumnType("nvarchar(25)");
 
                     b.HasKey("IdPagamento");
+
+                    b.HasIndex("IngressoIdIngresso");
 
                     b.ToTable("Pagamentos", (string)null);
                 });
@@ -284,6 +302,10 @@ namespace Infraestrutura.EventDataBase.Migrations
 
             modelBuilder.Entity("Domain.Entidades.Evento", b =>
                 {
+                    b.HasOne("Domain.Entidades.Evento", null)
+                        .WithMany("Eventos")
+                        .HasForeignKey("EventoIdEvento");
+
                     b.HasOne("Domain.Entidades.Sala", "Sala")
                         .WithMany("Eventos")
                         .HasForeignKey("IdSala")
@@ -379,6 +401,12 @@ namespace Infraestrutura.EventDataBase.Migrations
 
             modelBuilder.Entity("Domain.Entidades.Ingresso", b =>
                 {
+                    b.HasOne("Domain.Entidades.Sessao", "Sessao")
+                        .WithMany()
+                        .HasForeignKey("IdSessao")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.OwnsOne("Domain.ObjectValue.Ingresso.ObjectValor", "Preco", b1 =>
                         {
                             b1.Property<Guid>("IngressoIdIngresso")
@@ -399,10 +427,18 @@ namespace Infraestrutura.EventDataBase.Migrations
 
                     b.Navigation("Preco")
                         .IsRequired();
+
+                    b.Navigation("Sessao");
                 });
 
             modelBuilder.Entity("Domain.Entidades.Pagamento", b =>
                 {
+                    b.HasOne("Domain.Entidades.Ingresso", "Ingresso")
+                        .WithMany()
+                        .HasForeignKey("IngressoIdIngresso")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.OwnsOne("Domain.ObjectValue.Pagamento.ObjectDinheiro", "Valor", b1 =>
                         {
                             b1.Property<Guid>("PagamentoIdPagamento")
@@ -420,6 +456,8 @@ namespace Infraestrutura.EventDataBase.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("PagamentoIdPagamento");
                         });
+
+                    b.Navigation("Ingresso");
 
                     b.Navigation("Valor")
                         .IsRequired();
@@ -446,6 +484,8 @@ namespace Infraestrutura.EventDataBase.Migrations
 
             modelBuilder.Entity("Domain.Entidades.Evento", b =>
                 {
+                    b.Navigation("Eventos");
+
                     b.Navigation("Sessoes");
                 });
 

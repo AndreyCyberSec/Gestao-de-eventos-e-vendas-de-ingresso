@@ -142,3 +142,6 @@ C:\Users\andre\OneDrive\Documentos\GEI\BackEnd\GEIBackEnd\obj\Debug\net8.0\refin
 C:\Users\andre\OneDrive\Documentos\GEI\BackEnd\GEIBackEnd\obj\Debug\net8.0\GEIBackEnd.pdb
 C:\Users\andre\OneDrive\Documentos\GEI\BackEnd\GEIBackEnd\obj\Debug\net8.0\GEIBackEnd.genruntimeconfig.cache
 C:\Users\andre\OneDrive\Documentos\GEI\BackEnd\GEIBackEnd\obj\Debug\net8.0\ref\GEIBackEnd.dll
+C:\Users\andre\OneDrive\Documentos\GEI\BackEnd\GEIBackEnd\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\andre\OneDrive\Documentos\GEI\BackEnd\GEIBackEnd\bin\Debug\net8.0\Aplicacao.dll
+C:\Users\andre\OneDrive\Documentos\GEI\BackEnd\GEIBackEnd\bin\Debug\net8.0\Aplicacao.pdb

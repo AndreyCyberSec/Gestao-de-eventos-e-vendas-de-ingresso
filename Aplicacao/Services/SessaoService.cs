@@ -26,10 +26,75 @@ namespace Aplicacao.Services
             _unitOfWork = unitOfWork;
         }
 
-        public Task AtualizarSessaoAsync(Guid id, CadastrarSessao sessaoDto)
+        public async Task AtualizarSessaoAsync(Guid id, CadastrarSessao sessaoDto)
         {
-            throw new NotImplementedException();
+            if (sessaoDto == null)
+                throw new ArgumentNullException(nameof(sessaoDto));
+
+            var sessao = await _sessaoRepository
+                .ObterSessaoPorIdAsync(id);
+
+            if (sessao == null)
+                throw new Exception("Sessão não encontrada.");
+
+            int quantidade = await _sessaoRepository
+                .ContarIngressosPorSessaoAsync(id);
+
+            if (quantidade > 0)
+                throw new InvalidOperationException(
+                    "Não é possível alterar uma sessão que já possui compras.");
+
+            var evento = await _eventoRepository
+                .ObterEventoPorIdAsync(sessaoDto.IdEvento);
+
+            var sala = await _salaRepository
+                .ObterSalaPorIdAsync(sessaoDto.IdSala);
+
+            if (evento == null)
+                throw new Exception("Evento não encontrado.");
+
+            if (sala == null)
+                throw new Exception("Sala não encontrada.");
+
+            if (sala.Status != StatusSala.Disponivel)
+                throw new InvalidOperationException(
+                    "A sala não está disponível.");
+
+            sessao.AtualizarSessao(
+                evento.IdEvento,
+                sala.IdSala,
+                sessaoDto.InicioSessao,
+                sessaoDto.FimSessao
+            );
+
+            _sessaoRepository.AtualizarSessaoAsync(sessao);
+
+            await _unitOfWork.CommitAsync();
         }
+
+        // CANCELAR SESSÃO
+        public async Task CancelarSessaoAsync(Guid id)
+        {
+            var sessao = await _sessaoRepository
+                .ObterSessaoPorIdAsync(id);
+
+            if (sessao == null)
+                throw new Exception("Sessão não encontrada.");
+
+            int quantidade = await _sessaoRepository
+                .ContarIngressosPorSessaoAsync(id);
+
+            if (quantidade > 0)
+                throw new InvalidOperationException(
+                    "Não é possível cancelar uma sessão que já possui compras.");
+
+            sessao.CancelarSessao();
+
+            _sessaoRepository.AtualizarSessaoAsync(sessao);
+
+            await _unitOfWork.CommitAsync();
+        }
+       
 
         public async Task<RespostaSessao?> BuscarSessaoPorIdAsync(Guid id)
         {
@@ -61,6 +126,10 @@ namespace Aplicacao.Services
             if (sala == null)
                 throw new Exception("Sala não encontrada.");
 
+            if (sala.Status != StatusSala.Disponivel)
+                throw new InvalidOperationException(
+                    "A sala não está disponível.");
+
             var sessao = Sessao.CreateSessao(
                 evento.IdEvento,
                 sala.IdSala,
@@ -77,10 +146,6 @@ namespace Aplicacao.Services
             return MapearSessao(sessao, 0);
         }
 
-        public Task CancelarSessaoAsync(Guid id)
-        {
-            throw new NotImplementedException();
-        }
 
         public async Task<List<RespostaSessao>> ListarSessoesAsync()
         {
@@ -101,17 +166,31 @@ namespace Aplicacao.Services
 
         public async Task<bool> VerificarDisponibilidadeAsync(Guid id)
         {
-             var sessao = await _sessaoRepository.ObterSessaoPorIdAsync(id);
+            var sessao = await _sessaoRepository.ObterSessaoPorIdAsync(id);
 
             if (sessao == null)
-                throw new Exception("Sessão não encontrada.");
+                throw new KeyNotFoundException("Sessão não encontrada.");
+
+            if (sessao.Sala == null)
+                throw new InvalidOperationException(
+                    "A sala da sessão não foi carregada."
+                );
 
             int quantidade = await _sessaoRepository
                 .ContarIngressosPorSessaoAsync(id);
 
-            return sessao.Sala.Status == StatusSala.Disponivel
-                && DateTime.Now < sessao.DataHoraInicio
-                && quantidade < sessao.Sala.Capacidade;
+            bool salaDisponivel =
+                sessao.Sala.Status == StatusSala.Disponivel;
+
+            bool sessaoAindaNaoComecou =
+                DateTime.Now < sessao.DataHoraInicio;
+
+            bool possuiLugares =
+                quantidade < sessao.Sala.Capacidade;
+
+            return salaDisponivel
+                && sessaoAindaNaoComecou
+                && possuiLugares;
         }
 
         private RespostaSessao MapearSessao(Sessao sessao,int quantidadeReservada)

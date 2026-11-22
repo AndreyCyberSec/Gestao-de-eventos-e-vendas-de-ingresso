@@ -8,6 +8,7 @@ namespace Aplicacao.DTOs.SessoesDto
 {
     public class RespostaSessao
     {
+        public Guid IdSessao {  get; set; }
         public DateTime InicioSessao { get; set; }
         public DateTime FimSessao { get; set; }
 

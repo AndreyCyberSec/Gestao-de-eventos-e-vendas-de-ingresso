@@ -2,6 +2,7 @@
 using Infraestrutura.EventDataBase;
 using Infraestrutura.Interface.Senha;
 using Infraestrutura.Repositories;
+using Infraestrutura.ServiceHash;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -21,7 +22,12 @@ namespace Infraestrutura
             services.AddScoped<ISalaRepository, SalaRepository>();
             services.AddScoped<IPagamentoRepository, PagamentoRepository>();
             services.AddScoped<IIngressoRepository, IngressoRepository>();
+            services.AddScoped<ISessaoRepository, SessaoRepository>();
+            services.AddScoped<IEventoRepository, EventoRepository>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddScoped<IServiceSenhaHash , BcryptServiceSenhaHash>();
+
+            
 
             return services;
         }

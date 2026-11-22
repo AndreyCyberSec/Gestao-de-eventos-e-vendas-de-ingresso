@@ -35,9 +35,10 @@ namespace Infraestrutura.Repositories
             return await _context.Ingressos
                 .CountAsync(i => i.IdSessao == idSessao);
         }
-        public Task<Sessao?> ObterSessaoPorDataHoraAsync(DateTime dataHora)
+        public async Task<Sessao?> ObterSessaoPorDataHoraAsync(DateTime dataHora)
         {
-            throw new NotImplementedException();
+            return await (_context.Sessoes
+                 .FirstOrDefaultAsync(d => d.DataHoraInicio == dataHora));
         }
 
         public async Task<Sessao?> ObterSessaoPorIdAsync(Guid idSessao)
