@@ -37,12 +37,38 @@ namespace Domain.Entidades
             return new Sessao(idEvento, idSala, dataHoraInicio, dataHoraFim);
         }
 
-        public void AtualizarSessao(Guid idSessao, Guid idSala, DateTime dataHoraInicio, DateTime dataHoraFim)
+        public void AtualizarSessao(
+            Guid idEvento,
+            Guid idSala,
+            DateTime dataHoraInicio,
+            DateTime dataHoraFim)
         {
-            IdSessao = idSessao;
+            if (Status == StatusSessao.Cancelada)
+                throw new InvalidOperationException(
+                    "Não é possível alterar uma sessão cancelada.");
+
+            if (Status != StatusSessao.Agendada)
+                throw new InvalidOperationException(
+                    "Somente sessões agendadas podem ser alteradas.");
+
+            if (idEvento == Guid.Empty)
+                throw new ArgumentException("Evento inválido.");
+
+            if (idSala == Guid.Empty)
+                throw new ArgumentException("Sala inválida.");
+
+            if (dataHoraInicio <= DateTime.Now)
+                throw new InvalidOperationException(
+                    "A sessão deve começar em uma data futura.");
+
+            if (dataHoraFim <= dataHoraInicio)
+                throw new InvalidOperationException(
+                    "A data de término deve ser posterior à data de início.");
+
+            IdEvento = idEvento;
             IdSala = idSala;
             DataHoraInicio = dataHoraInicio;
-            DataHoraFim = dataHoraFim; 
+            DataHoraFim = dataHoraFim;
         }
 
         public void CancelarSessao()

@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GEIBackEnd")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f11cbb5ebd6474e5684d470ee9cd47a01d9a1839")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dcb94a4fa6a136d87371ebbd93fd2425ec509d51")]
 [assembly: System.Reflection.AssemblyProductAttribute("GEIBackEnd")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GEIBackEnd")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

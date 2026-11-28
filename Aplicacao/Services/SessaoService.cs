@@ -26,7 +26,9 @@ namespace Aplicacao.Services
             _unitOfWork = unitOfWork;
         }
 
-        public async Task AtualizarSessaoAsync(Guid id, CadastrarSessao sessaoDto)
+        public async Task AtualizarSessaoAsync(
+             Guid id,
+             CadastrarSessao sessaoDto)
         {
             if (sessaoDto == null)
                 throw new ArgumentNullException(nameof(sessaoDto));
@@ -35,7 +37,8 @@ namespace Aplicacao.Services
                 .ObterSessaoPorIdAsync(id);
 
             if (sessao == null)
-                throw new Exception("Sessão não encontrada.");
+                throw new KeyNotFoundException(
+                    "Sessão não encontrada.");
 
             int quantidade = await _sessaoRepository
                 .ContarIngressosPorSessaoAsync(id);
@@ -51,10 +54,12 @@ namespace Aplicacao.Services
                 .ObterSalaPorIdAsync(sessaoDto.IdSala);
 
             if (evento == null)
-                throw new Exception("Evento não encontrado.");
+                throw new KeyNotFoundException(
+                    "Evento não encontrado.");
 
             if (sala == null)
-                throw new Exception("Sala não encontrada.");
+                throw new KeyNotFoundException(
+                    "Sala não encontrada.");
 
             if (sala.Status != StatusSala.Disponivel)
                 throw new InvalidOperationException(
@@ -67,7 +72,7 @@ namespace Aplicacao.Services
                 sessaoDto.FimSessao
             );
 
-            _sessaoRepository.AtualizarSessaoAsync(sessao);
+            await _sessaoRepository.AtualizarSessaoAsync(sessao);
 
             await _unitOfWork.CommitAsync();
         }
@@ -176,6 +181,14 @@ namespace Aplicacao.Services
                     "A sala da sessão não foi carregada."
                 );
 
+            if (sessao.Status == StatusSessao.Cancelada)
+                return false;
+
+
+            if (DateTime.Now >= sessao.DataHoraInicio)
+                return false;
+
+
             int quantidade = await _sessaoRepository
                 .ContarIngressosPorSessaoAsync(id);
 
@@ -193,17 +206,23 @@ namespace Aplicacao.Services
                 && possuiLugares;
         }
 
-        private RespostaSessao MapearSessao(Sessao sessao,int quantidadeReservada)
+        private RespostaSessao MapearSessao(
+             Sessao sessao,
+             int quantidadeReservada)
         {
             int capacidade = sessao.Sala.Capacidade;
 
             return new RespostaSessao
             {
+                IdSessao = sessao.IdSessao,
                 InicioSessao = sessao.DataHoraInicio,
                 FimSessao = sessao.DataHoraFim,
                 Capacidade = capacidade,
                 QuantidadeReservada = quantidadeReservada,
-                LugaresDisponiveis = capacidade - quantidadeReservada,
+                LugaresDisponiveis = Math.Max(
+                    0,
+                    capacidade - quantidadeReservada
+                ),
                 EstaLotada = quantidadeReservada >= capacidade
             };
         }

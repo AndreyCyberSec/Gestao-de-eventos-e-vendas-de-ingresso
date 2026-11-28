@@ -15,12 +15,14 @@ namespace Aplicacao.Services
     {
         private readonly IIngressoRepository _ingressoRepository;
         private readonly ISessaoRepository _sessaoRepository;
+        private readonly ISessaoService _sessaoService;
         private readonly IUnitOfWork _unitOfWork;
         
-        public IngressoService(IIngressoRepository ingressoRepository,ISessaoRepository sessaoRepository, IUnitOfWork unitOfWork)
+        public IngressoService(IIngressoRepository ingressoRepository,ISessaoRepository sessaoRepository, ISessaoService sessaoService, IUnitOfWork unitOfWork)
         {
             _ingressoRepository = ingressoRepository;
             _sessaoRepository = sessaoRepository;
+            _sessaoService = sessaoService;
             _unitOfWork = unitOfWork;
         }
         public async Task<RespostaIngresso> AtualizarIngressoAsync(Guid Id,ModificarIngresso ingressoDto)
@@ -73,7 +75,21 @@ namespace Aplicacao.Services
             if (!Enum.IsDefined(ingressoDto.TipoDeIngresso))
                 throw new ArgumentException("Tipo de ingresso inválido.");
 
+            
+
             var sessao = await _sessaoRepository.ObterSessaoPorIdAsync(ingressoDto.IdSessao);
+
+            if (sessao == null)
+                throw new KeyNotFoundException("Sessão não encontrada.");
+
+            bool disponivel = await _sessaoService
+       .VerificarDisponibilidadeAsync(ingressoDto.IdSessao);
+
+            if (!disponivel)
+                throw new InvalidOperationException(
+                    "Não existem lugares disponíveis para essa sessão.");
+
+
 
             var ingresso = Ingresso.CreateIngresso(
                 sessao.IdSessao,
@@ -150,6 +166,17 @@ namespace Aplicacao.Services
             await _unitOfWork.CommitAsync();
         }
 
+        public async Task<RespostaIngresso> BuscarPorIdAsync(Guid Id)
+        {
+            var ingresso = await _ingressoRepository.ObterIngressoPorIdAsync(Id);
+
+            if(ingresso == null)
+            {
+                throw new Exception("Ingresso não encontrado");
+            }
+            return MapearIngresso(ingresso);
+        }
+
         private static RespostaIngresso MapearIngresso(Ingresso ingresso)
         {
             return new RespostaIngresso
@@ -162,5 +189,7 @@ namespace Aplicacao.Services
 
             };
         }
+
+       
     }
 }

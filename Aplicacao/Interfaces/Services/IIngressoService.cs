@@ -11,6 +11,7 @@ namespace Aplicacao.Interfaces.Services
     {
         Task<RespostaIngresso> CadastrarIngressoAsync(CadastrarIngresso ingressoDto);
         Task<RespostaIngresso> AtualizarIngressoAsync(Guid Id,ModificarIngresso ingressoDto);
+        Task<RespostaIngresso> BuscarPorIdAsync(Guid Id);
         Task RemoverIngressoAsync(Guid Id);
         Task CancelarIngressoAsync(Guid Id);
     }

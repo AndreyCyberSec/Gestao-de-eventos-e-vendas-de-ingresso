@@ -22,13 +22,14 @@ namespace Infraestrutura.Repositories
         public async Task AdicionarIngressoAsync(Ingresso ingresso)
         {
             await  _context.Ingressos.AddAsync(ingresso);
-            await _context.SaveChangesAsync();
+          
         }
 
         public Task AtualizarIngresso(Ingresso ingresso)
         {
-            _context.Ingressos.Update(ingresso);
+           _context.Ingressos.Update(ingresso);
             return Task.CompletedTask;
+            
         }
 
         public Task<bool> CodigoExistenteAsync(int codigoIngresso)
