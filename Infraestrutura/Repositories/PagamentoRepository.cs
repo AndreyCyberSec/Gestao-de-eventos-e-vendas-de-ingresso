@@ -1,5 +1,6 @@
 ﻿using Aplicacao.Interfaces.Repository;
 using Domain.Entidades;
+using Domain.Enum;
 using Infraestrutura.EventDataBase;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -48,6 +49,13 @@ namespace Infraestrutura.Repositories
         {
             _context.Pagamentos.Remove(pagamento);
              return Task.CompletedTask;
+        }
+
+        public async Task<bool> PossuiPagamentoPendenteAsync(Guid idIngresso)
+        {
+            return await _context.Pagamentos.AnyAsync(p =>
+                p.Idingresso == idIngresso &&
+                p.Status == StatusPagamento.Pendente);
         }
     }
 }

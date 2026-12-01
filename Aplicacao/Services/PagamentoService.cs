@@ -40,6 +40,10 @@ namespace Aplicacao.Services
             if (ingresso == null)
                 throw new InvalidOperationException("Ingresso não encontrado.");
 
+            if (ingresso.Status != StatusDoIngresso.Disponivel)
+                throw new InvalidOperationException(
+                    "Não é possível aprovar o pagamento: ingresso indisponível.");
+
             //Aprovar pagamento
             pagamento.AprovarPagamento();
 
@@ -71,6 +75,23 @@ namespace Aplicacao.Services
             //Obter o preço
             decimal valor = ingresso.Preco.Valor;
 
+            bool possuiPagamentoPendente =
+            await _pagamentoRepository.PossuiPagamentoPendenteAsync(
+                ingresso.IdIngresso);
+
+            if (possuiPagamentoPendente)
+                throw new InvalidOperationException(
+                    "Já existe um pagamento pendente para este ingresso.");
+
+            if (pagamentoDto == null)
+                throw new ArgumentNullException(nameof(pagamentoDto));
+
+            if (pagamentoDto.IdIngresso == Guid.Empty)
+                throw new ArgumentException("Ingresso inválido.");
+
+            if (!Enum.IsDefined(typeof(MetodoPagamento), pagamentoDto.MetodoPagamento))
+                throw new ArgumentException("Método de pagamento inválido.");
+
             //Criar o pagamento
             var pagamento = Pagamento.CreatePagamento(
               ingresso.IdIngresso,
@@ -95,6 +116,9 @@ namespace Aplicacao.Services
             if (pagamento == null)
                 throw new InvalidOperationException("Pagamento não encontrado.");
 
+            if (idPagamento == Guid.Empty)
+                throw new ArgumentException("Identificador do pagamento inválido.");
+
             pagamento.ReprovarPagamento();
 
             _pagamentoRepository.AtualizarPagamento(pagamento);
@@ -102,6 +126,27 @@ namespace Aplicacao.Services
             await _unitOfWork.CommitAsync();
 
             return MapearPagamento(pagamento);
+        }
+
+        public async Task<RespostaPagamento> BuscarPorIdPagamento(Guid id)
+        {
+            if(id == Guid.Empty) throw new ArgumentNullException("id não identificado");
+
+            var idPagamento = await _pagamentoRepository.ObterPagamentoPorIdAsync(id);
+
+            if(idPagamento == null)
+            {
+                throw new InvalidOperationException("Pagamento não encontrado.");
+            }
+
+            return MapearPagamento(idPagamento);
+        }
+
+        public async Task<List<RespostaPagamento>> BuscarTodosPagamentos()
+        {
+            var pagamento = await _pagamentoRepository.ObterTodosPagamentosAsync();
+
+            return pagamento.Select(MapearPagamento).ToList();
         }
 
         private static RespostaPagamento MapearPagamento(

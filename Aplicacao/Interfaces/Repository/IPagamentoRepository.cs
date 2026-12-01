@@ -11,6 +11,8 @@ namespace Aplicacao.Interfaces.Repository
     {
         Task<Pagamento?> ObterPagamentoPorIdAsync(Guid idPagamento);
         Task<Pagamento?> ObterPagamentoPorDataAsync(DateTime dataPagamento);
+
+        Task<bool> PossuiPagamentoPendenteAsync(Guid idIngresso);
         Task<List<Pagamento>> ObterTodosPagamentosAsync();
         Task AdicionarPagamentoAsync(Pagamento pagamento);
         Task AtualizarPagamento(Pagamento pagamento);

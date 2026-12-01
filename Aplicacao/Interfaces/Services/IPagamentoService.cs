@@ -11,6 +11,10 @@ namespace Aplicacao.Interfaces.Services
     {
         Task<RespostaPagamento> CadastrarPagamentoAsync(CadastrarPagamento pagamentoDto);
 
+        Task<RespostaPagamento> BuscarPorIdPagamento(Guid id);
+
+        Task<List<RespostaPagamento>> BuscarTodosPagamentos();
+
         Task<RespostaPagamento> AprovarPagamentoAsync(Guid idPagamento);
 
         Task<RespostaPagamento> ReprovarPagamentoAsync(Guid idPagamento);
