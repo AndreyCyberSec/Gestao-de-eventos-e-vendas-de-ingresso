@@ -110,6 +110,45 @@ namespace Aplicacao.Services
             return MapearEvento(evento);
         }
 
+        public async Task<List<RespostaEvento>> BuscarTodosEventosAsync()
+        {
+            var eventos = await _eventoRepository.ObterTodosEventosAsync();
+            return eventos.Select(MapearEvento).ToList();
+        }
+
+        public async Task<RespostaEvento> ObterEventoPorIdAsync(Guid id)
+        {
+            if(id == Guid.Empty)
+            {
+                throw new ArgumentException("O ID do evento não pode ser vazio.", nameof(id));
+            }
+            var evento = await  _eventoRepository.ObterEventoPorIdAsync(id);
+            if(evento == null)
+            {
+                throw new InvalidOperationException($"Evento com ID {id} não encontrado.");
+            }
+            return MapearEvento(evento);
+
+        }
+
+        public async Task<RespostaEvento> DeletarEventoAsync(Guid id)
+        {
+            if(id == Guid.Empty)
+            {
+                throw new ArgumentException("O ID do evento não pode ser vazio.", nameof(id));
+            }
+            var evento = await _eventoRepository.ObterEventoPorIdAsync(id);
+            if(evento == null)
+            {
+                throw new InvalidOperationException($"Evento com ID {id} não encontrado.");
+            }
+
+            await _eventoRepository.RemoverEventoAsync(evento);
+            await _unitOfWork.CommitAsync();
+
+            return MapearEvento(evento);
+        }
+
         public static RespostaEvento MapearEvento(Evento evento)
         {
             if (evento == null)
@@ -118,6 +157,7 @@ namespace Aplicacao.Services
             }
             return new RespostaEvento
             {
+             Id = evento.IdEvento,
              NomeEvento = evento.NomeEvento.NomeEvento,
              EnderecoEvento = evento.Endereco.Endereco,
              CidadeEvento = evento.Endereco.Cidade,

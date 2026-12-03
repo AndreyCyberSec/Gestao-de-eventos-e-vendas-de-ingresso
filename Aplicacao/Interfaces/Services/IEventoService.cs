@@ -11,5 +11,10 @@ namespace Aplicacao.Interfaces.Services
     {
         Task<RespostaEvento> CadastrarEventoAsync(CadastrarEvento eventoDto);
         Task<RespostaEvento> AtualizarEventoAsync(Guid id, ModificarEvento eventoDto);
+
+        Task<List<RespostaEvento>> BuscarTodosEventosAsync();
+
+        Task<RespostaEvento> ObterEventoPorIdAsync(Guid id);
+        Task<RespostaEvento> DeletarEventoAsync(Guid id);
     }
 }
