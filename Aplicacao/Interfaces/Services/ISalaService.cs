@@ -13,9 +13,15 @@ namespace Aplicacao.Interfaces.Services
         Task<RespostaSala> CadastrarSalaAsync(CadastrarSala salaDto);
         Task<RespostaSala> AtualizarSalaAsync(Guid id,ModificarSala salaDto);
 
-        Task<string> ColocarSalaEmManutencao(StatusSala statusSala);
+        Task<RespostaSala> ObterSalaPorIdAsync(Guid id);
 
-        Task<string> DisponibilizarSala(StatusSala sala);
+        Task<List<RespostaSala>> ObterTodasSalasAsync();
+
+        Task<RespostaSala> RemoverSalaAsync(Guid id);
+
+        Task<string> ColocarSalaEmManutencao(Guid idSala);
+
+        Task<string> DisponibilizarSala(Guid idSala);
     }
 
 }

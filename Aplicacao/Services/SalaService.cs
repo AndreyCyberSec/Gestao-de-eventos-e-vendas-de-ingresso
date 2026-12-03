@@ -69,6 +69,86 @@ namespace Aplicacao.Services
               return MapearSala(sala);
         }
 
+        public async Task<string> ColocarSalaEmManutencao(Guid idSala)
+        {
+            if (idSala == Guid.Empty)
+                throw new ArgumentException("Id da sala inválido.");
+
+            var sala = await _salaRepository.ObterSalaPorIdAsync(idSala);
+
+            if (sala == null)
+                throw new KeyNotFoundException("Sala não encontrada.");
+            if(sala.Equals(StatusSala.Disponivel))
+            {
+                sala.TornarIndisponivel();
+            }
+            _salaRepository.AtualizarSalaAsync(sala);
+            await _unitOfWork.CommitAsync();
+            return "Sala está fechada para manutenção";
+        }
+
+        public async Task<string> DisponibilizarSala(Guid idSala)
+        {
+            if (idSala == Guid.Empty)
+                throw new ArgumentException("Id da sala inválido.");
+
+            var sala = await _salaRepository.ObterSalaPorIdAsync(idSala);
+            if(sala == null)
+            {
+                throw new Exception("Sala está nula");
+
+            }
+
+            if (sala.Status.Equals(StatusSala.Indisponivel))
+            {
+                sala.TornarDisponivel();
+            }
+            _salaRepository.AtualizarSalaAsync(sala);
+            await _unitOfWork.CommitAsync();
+            return "Sala foi aberta novamente.";
+        }
+
+        public async Task<RespostaSala> ObterSalaPorIdAsync(Guid id)
+        {
+            if(id == Guid.Empty)
+            {
+                throw new ArgumentException("Id da sala inválido.");
+            }
+            var sala = await _salaRepository.ObterSalaPorIdAsync(id);
+            if(sala == null)
+            {
+                throw new KeyNotFoundException("Sala não encontrada.");
+            }
+            return MapearSala(sala);
+
+        }
+
+        public async Task<List<RespostaSala>> ObterTodasSalasAsync()
+        {
+           var salas = await _salaRepository.ObterTodasSalasAsync();
+            if(salas == null)
+            {
+                throw new KeyNotFoundException("Nenhuma sala encontrada.");
+            }
+            return salas.Select(MapearSala).ToList();
+        }
+
+        public async Task<RespostaSala> RemoverSalaAsync(Guid id)
+        {
+            if(id == Guid.Empty)
+            {
+                throw new ArgumentException("Id da sala inválido.");
+            }
+            var sala = await _salaRepository.ObterSalaPorIdAsync(id);
+            if(sala == null)
+            {
+                throw new KeyNotFoundException("Sala não encontrada.");
+            }
+            await _salaRepository.RemoverSalaAsync(sala);
+            await _unitOfWork.CommitAsync();
+            return MapearSala(sala);
+        }
+
         public static RespostaSala MapearSala(Sala sala)
         {
             if (sala == null)
@@ -77,6 +157,7 @@ namespace Aplicacao.Services
             }
             return new RespostaSala
             {
+                Id = sala.IdSala,
                 NumeroSala = sala.NumeroSala,
                 Capacidade = sala.Capacidade,
                 Status = sala.Status,
@@ -88,34 +169,5 @@ namespace Aplicacao.Services
             };
         }
 
-        public async Task<string> ColocarSalaEmManutencao(StatusSala statusSala)
-        {
-            var sala = await _salaRepository.ObterStatusSalaIndisponivelAsync(statusSala);
-
-            if (sala == null)
-            {
-                throw new Exception("Sala está nula");
-            }
-            if(sala.Equals(StatusSala.Disponivel))
-            {
-                sala.TornarIndisponivel();
-            }
-            return "Sala está fechada para manutenção";
-        }
-
-        public async Task<string> DisponibilizarSala(StatusSala sala)
-        {
-            var salaStatus = await _salaRepository.ObterStatusSalaIndisponivelAsync(sala);
-            if(salaStatus == null)
-            {
-                throw new Exception("Sala está nula");
-
-            }
-            if (salaStatus.Equals(StatusSala.Indisponivel))
-            {
-                salaStatus.TornarDisponivel();
-            }
-            return "Sala foi aberta novamente.";
-        }
     }
 }

@@ -10,6 +10,7 @@ namespace Aplicacao.DTOs.SalasDto
 {
     public class RespostaSala
     {
+        public Guid Id { get; set; }
         public int NumeroSala { get; set; }
         public int Capacidade { get; set; }
         public StatusSala Status { get; set; }
